@@ -18,6 +18,7 @@ export function adaptarProducto(producto) {
 
     return {
         ...producto,
+        archivoImagen: nombreArchivo,
         imagen: imagenes[ruta] ?? ''
     };
 }
