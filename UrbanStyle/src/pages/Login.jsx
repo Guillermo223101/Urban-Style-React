@@ -3,11 +3,13 @@ import { useState } from "react";
 
 import { validarCorreoElectronico } from '../utils/validaciones';
 import { iniciarSesion } from '../services/servicioAutenticacion';
+import { useAutenticacion } from '../context/ContextoAutenticacion.jsx';
 
 import './Login.css'
 
 export default function Login() {
     const navegar = useNavigate();
+    const { guardarSesion, cerrarSesion } = useAutenticacion();
 
     const [datos, setDatos] = useState({
         correo: '',
@@ -38,7 +40,7 @@ export default function Login() {
     const manejarSubmit = async (event) => {
         event.preventDefault();
 
-        sessionStorage.removeItem('sesionUrbanStyle')
+        cerrarSesion();
 
         const resultado = {
             correo: validarCorreoElectronico(datos.correo),
@@ -64,16 +66,9 @@ export default function Login() {
                 datos.password
             );
 
-            // Guardar la sesion temporalmente
-            sessionStorage.setItem(
-                'sesionUrbanStyle',
-                JSON.stringify({
-                    token: respuesta.token,
-                    rol: respuesta.rol
-                })
-            );
-
+            guardarSesion(respuesta);
             setSesionIniciada(true);
+            
             setMensaje(
                 `Inicio de sesion correcto. Rol: ${respuesta.rol}`
             );

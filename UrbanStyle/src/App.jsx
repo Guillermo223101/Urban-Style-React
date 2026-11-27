@@ -4,6 +4,7 @@ import { Routes, Route } from 'react-router-dom'
 import Header from './components/Header/Header.jsx'
 import Carrito from './components/Carrito/Carrito.jsx'
 import Footer from './components/Footer/Footer.jsx'
+import RutaProtegida from './components/RutaProtegida/RutaProtegida.jsx';
 
 import './App.css'
 
@@ -67,7 +68,11 @@ function App() {
               <Route path='/productos/:id' element={<DetalleProducto onAgregar={agregarProducto} />}/>
               <Route path='/registro' element={<Registro />} />
               <Route path='/login' element={<Login />} />
-              <Route path='/admin' element={<Admin/>}/>
+              <Route path='/admin' element={
+                <RutaProtegida rolPermitido="ADMIN">
+                  <Admin />
+                </RutaProtegida>
+              }/>
           </Routes>
         </main>
         <Footer />
