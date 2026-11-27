@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 
 import { validarCorreoElectronico } from '../utils/validaciones';
@@ -8,6 +8,7 @@ import { useAutenticacion } from '../context/ContextoAutenticacion.jsx';
 import './Login.css'
 
 export default function Login() {
+    const ubicacion = useLocation();
     const navegar = useNavigate();
     const { guardarSesion, cerrarSesion } = useAutenticacion();
 
@@ -104,6 +105,14 @@ export default function Login() {
                                     Bienvenido a UrbanStyle
                                 </p>
                             </div>
+
+                            {ubicacion.state?.registroExitoso && (
+                                <div className="alert alert-success" role="status">
+                                    Cuenta creada correctamente.
+                                    Ahora puedes iniciar sesión.
+                                </div>
+                            )}
+
                             <form onSubmit={manejarSubmit} noValidate>
                                 <div className="mb-3">
                                     <label htmlFor="login-correo" className="form-label fw-bold">Correo electronico</label>

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 import{
@@ -10,10 +10,14 @@ import{
     validarTelefono,
     validarSelect
 } from '../utils/validaciones'
+import { registrarUsuario } from '../services/servicioAutenticacion';
 
 import './Registro.css';
 
 export default function Registro(){
+    const navegar = useNavigate();
+    const [cargando, setCargando] = useState(false);
+
     const [datos, setDatos] = useState({
         nombre: '',
         apellido: '',
@@ -46,14 +50,14 @@ export default function Registro(){
         setMensaje('');
     };
 
-    const manejarSubmit = (event) => {
+    const manejarSubmit = async (event) => {
         event.preventDefault();
 
         const resultado = {
             nombre: validarLargo(datos.nombre),
             apellido: validarLargo(datos.apellido),
             correo: validarCorreoElectronico(datos.correo),
-            password: validarLargoPass(datos.password),
+            password: datos.password.length >= 8,
             password2: validarIgualdad(datos.password, datos.password2),
             region: validarSelect(datos.region),
             comuna: validarSelect(datos.comuna),
@@ -62,15 +66,32 @@ export default function Registro(){
         };
 
         setEstados(resultado);
+        setMensaje('');
 
         const esValido = Object.values(resultado).every(Boolean);
 
         if(!esValido) {
-            setMensaje('');
             return;
         }
 
-        setMensaje('Formulaio validado con exito!.')
+        setCargando(true);
+
+        try{
+            const nombreCompleto = `${datos.nombre.trim()} ${datos.apellido.trim()}`
+            await registrarUsuario(
+                nombreCompleto,
+                datos.correo,
+                datos.password
+            );
+            navegar('/login', {
+                replace: true,
+                state: {registroExitoso: true}
+            });
+        } catch (error) {
+            setMensaje(error.message);
+        } finally {
+            setCargando(false)
+        }
     }
 
     return(
@@ -194,7 +215,7 @@ export default function Registro(){
                                                     onChange={manejarCabio}
                                                 />
                                                 <div className="invalid-feedback">
-                                                    La contraseña debe tener entre 5 a 12 caracteres.
+                                                    La contraseña debe tener al menos 8 caracteres.
                                                 </div>
                                             </div>
                                             <div className="col-md-6">
@@ -313,9 +334,11 @@ export default function Registro(){
                                                 </div>
                                             </div>
                                         </div>
-                                        <button type="submit" className="btn btn-primary w-100">REGISTRARSE</button>
+                                        <button type="submit" className="btn btn-primary w-100" disabled={cargando}>
+                                            {cargando ? 'REGISTRANDO...' : 'REGISTRARSE'}
+                                        </button>
                                         {mensaje && (
-                                            <div className="alert alert-succes mt-3" role="status">
+                                            <div className="alert alert-danger mt-3" role="alert">
                                                 {mensaje}
                                             </div>
                                         )}
