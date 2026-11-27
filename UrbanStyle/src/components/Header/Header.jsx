@@ -50,6 +50,11 @@ function Header({cantidadCarrito}) {
                                 <li className="nav-item"><Link className="nav-link" to="/admin">Administración</Link>
                                 </li>
                             )}
+                            {sesion?.rol === 'VENDEDOR' && (
+                                <li className="nav-item">
+                                    <Link className="nav-link" to="/vendedor">Panel Vendedor</Link>
+                                </li>
+                            )}
                         </ul>
                         <div className="d-flex align-items-center gap-4 nav-icons">
                             <button className="icon-button" type="button" aria-label="Buscar productos"><i

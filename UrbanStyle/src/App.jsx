@@ -15,6 +15,7 @@ import DetalleProducto from './pages/DetalleProductos.jsx'
 import Registro from './pages/Registro.jsx'
 import Login from './pages/Login.jsx'
 import Admin from './pages/Admin.jsx'
+import Vendedor from './pages/Vendedor.jsx';
 
 function cargarCarrito(){
   try {
@@ -72,6 +73,11 @@ function App() {
                 <RutaProtegida rolPermitido="ADMIN">
                   <Admin />
                 </RutaProtegida>
+              }/>
+              <Route path='/vendedor' element={
+                <RutaProtegida rolPermitido="VENDEDOR">
+                  <Vendedor />
+                </RutaProtegida>  
               }/>
           </Routes>
         </main>
