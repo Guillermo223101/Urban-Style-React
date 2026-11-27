@@ -6,6 +6,8 @@ import Carrito from './components/Carrito/Carrito.jsx'
 import Footer from './components/Footer/Footer.jsx'
 import RutaProtegida from './components/RutaProtegida/RutaProtegida.jsx';
 
+import { crearPedido } from './services/servicioPedidos.js';
+
 import './App.css'
 
 import Inicio from './pages/Inicio.jsx'
@@ -52,6 +54,12 @@ function App() {
     setCarrito((actual) => actual.filter(item => item.id !== id));
   };
 
+  const confirmarPedido = async (token) => {
+      const pedidoGuardado = await crearPedido(carrito, token);
+      setCarrito([]);
+      return pedidoGuardado;
+  };
+
   const cantidadCarrito = carrito.reduce((total, item) => total + item.cantidad, 0);
 
   return (
@@ -60,7 +68,9 @@ function App() {
         <Carrito 
           carrito={carrito}  
           cambiarCantidad={cambiarCantidad}
-          eliminarProducto={eliminarProducto}/>
+          eliminarProducto={eliminarProducto}
+          onConfirmarPedido={confirmarPedido}
+        />
         <main>
           <Routes>
               <Route path='/' element={<Inicio onAgregar={agregarProducto} />} />

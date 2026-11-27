@@ -1,7 +1,53 @@
+import { useState } from 'react';
+import { useAutenticacion } from '../../context/ContextoAutenticacion.jsx';
+
 import './Carrito.css';
 
-function Carrito({carrito, cambiarCantidad, eliminarProducto}) {
-    // CALCULAR TOTAL
+function Carrito({carrito, cambiarCantidad, eliminarProducto, onConfirmarPedido}) {
+    const { sesion, cerrarSesion } = useAutenticacion();
+
+    const [procesandoPedido, setProcesandoPedido] = useState(false);
+    const [errorPedido, setErrorPedido] = useState('');
+    const [pedidoGuardado, setPedidoGuardado] = useState(null);
+
+    async function manejarConfirmarPedido() {
+        if (procesandoPedido) return;
+        setErrorPedido('');
+        setPedidoGuardado(null);
+
+        if (!sesion) {
+            setErrorPedido('Debes iniciar sesion para confirmar tu pedido');
+            return;
+        }
+
+        if (!['CLIENTE', 'ADMIN'].includes(sesion.rol)) {
+            setErrorPedido('Tu usuario no tiene permisos para crear pedidos');
+            return;
+        }
+
+        if (carrito.length === 0) {
+            setErrorPedido('Tu carrito esta vacio');
+            return;
+        }
+
+        setProcesandoPedido(true);
+
+        try {
+            const pedido = await onConfirmarPedido(sesion.token);
+            setPedidoGuardado(pedido);
+        } catch (error) {
+            if (error.codigoHttp === 401) {
+                cerrarSesion();
+            }
+
+            setErrorPedido(
+                error.message || 'No se pudo confirmar el pedido'
+            );
+        } finally {
+            setProcesandoPedido(false);
+        }
+    }
+
     const total = carrito.reduce(
         (acumulado, producto) =>
             acumulado + producto.precio * producto.cantidad,
@@ -14,7 +60,7 @@ function Carrito({carrito, cambiarCantidad, eliminarProducto}) {
     };
 
     return(
-        <div className="offcanvas offcanvas-end urban-cart" tabindex={-1} id="carritoOffcanvas" aria-labelledby="carritoOffcanvasLabel">
+        <div className="offcanvas offcanvas-end urban-cart" tabIndex={-1} id="carritoOffcanvas" aria-labelledby="carritoOffcanvasLabel">
         <div className="offcanvas-header bg-black text-white">
             <h5 className="offcanvas-title fw-bold" id="carritoOffcanvasLabel"><i className="bi bi-cart3 me-2"></i>Tu Carrito
             </h5>
@@ -70,7 +116,43 @@ function Carrito({carrito, cambiarCantidad, eliminarProducto}) {
                     <span className="fw-bold fs-5">TOTAL:</span>
                     <span className="fw-bold fs-5">{formatoPrecio(total)}</span>
                 </div>
-                <button className="btn btn-dark w-100 fw-bold py-2" id="btn-checkout">Ir al Pago</button>
+                <button
+                    type="button"
+                    className="btn btn-dark w-100 fw-bold py-2"
+                    id="btn-checkout"
+                    onClick={manejarConfirmarPedido}
+                    disabled={procesandoPedido || carrito.length === 0}
+                >
+                    {procesandoPedido
+                        ? 'Confirmando pedido...'
+                        : 'Confirmar pedido'}
+                </button>
+
+                <p className="text-muted small text-center mt-2">
+                    Esta acción registra una orden, no realiza un cobro.
+                </p>
+
+                {errorPedido && (
+                    <div className="alert alert-danger mt-3" role="alert">
+                        {errorPedido}
+                    </div>
+                )}
+
+                {pedidoGuardado && (
+                    <div className="alert alert-success mt-3" role="status">
+                        <strong>¡Pedido registrado correctamente!</strong>
+
+                        <p className="mb-1 mt-2">
+                            Número de pedido: {pedidoGuardado.id}
+                        </p>
+                        <p className="mb-1">
+                            Estado: {pedidoGuardado.estado}
+                        </p>
+                        <p className="mb-0">
+                            Total: ${pedidoGuardado.total.toLocaleString('es-CL')}
+                        </p>
+                    </div>
+                )}
             </div>
         </div>
     </div>
