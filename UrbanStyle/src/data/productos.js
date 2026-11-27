@@ -11,15 +11,17 @@ const imagenes = import.meta.glob(
 );
 
 //Unimos los productos segun su imagen
-const productos = datos.map((producto) => {
+export function adaptarProducto(producto) {
     const nombreArchivo = producto.imagen?.split('/').pop() ?? '';
 
     const ruta = `../assets/Imagenes/Productos/${nombreArchivo}`;
 
-    return{
+    return {
         ...producto,
         imagen: imagenes[ruta] ?? ''
     };
-});
+}
+
+const productos = datos.map(adaptarProducto);
 
 export default productos;
