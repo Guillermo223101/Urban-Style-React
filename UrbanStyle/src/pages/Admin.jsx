@@ -26,7 +26,6 @@ export default function Admin(){
     const [productos, setProductos] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState('');
-    const { sesion } = useAutenticacion();
     const [formularioProducto, setFormularioProducto] = useState(PRODUCTO_VACIO);
     const [guardando, setGuardando] = useState(false);
     const [errorCreacion, setErrorCreacion] = useState('');
@@ -34,6 +33,8 @@ export default function Admin(){
     const [productoEnEdicion, setProductoEnEdicion] = useState(null);
     const [eliminandoId, setEliminandoId] = useState(null);
     const [errorEliminacion, setErrorEliminacion] = useState('');
+
+    const { sesion, cerrarSesion } = useAutenticacion();
 
     useEffect(() => {
         const controlador = new AbortController();
@@ -148,7 +149,7 @@ export default function Admin(){
             setFormularioProducto(PRODUCTO_VACIO);
             setSeccion('inventario');
         } catch (error) {
-            setErrorCreacion(error.message);
+            manejarErrorAutenticacion(error, setErrorCreacion);
         } finally {
             setGuardando(false);
         }
@@ -215,13 +216,23 @@ export default function Admin(){
             );
 
         } catch (error) {
-
-            setErrorEliminacion(error.message);
-
+            manejarErrorAutenticacion(error, setErrorEliminacion);
         } finally {
-
             setEliminandoId(null);
         }
+    }
+
+    function manejarErrorAutenticacion(error, mostrarError) {
+
+        if (error.codigoHttp === 401) {
+
+            cerrarSesion();
+            return;
+        }
+
+        mostrarError(
+            error.message || 'Ocurrio un error inesperado'
+        );
     }
 
     return(

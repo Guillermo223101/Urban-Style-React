@@ -66,7 +66,10 @@ export async function crearProducto(datosProducto, token) {
         throw new Error('No se pudo conectar con el servidor');
     }
     if (respuesta.status === 401) {
-        throw new Error('Tu sesion ha expirado o no es valida');
+        const error = new Error('Tu sesion ha expirado o no es valida');
+
+        error.codigoHttp = 401;
+        throw error;
     }
     if (respuesta.status === 403) {
         throw new Error('No tienes permisos para crear productos');
@@ -105,7 +108,10 @@ export async function actualizarProducto(id, datosProducto, token) {
         throw new Error('No se pudo conectar con el servidor');
     }
     if (respuesta.status === 401) {
-        throw new Error('Tu sesion ha expirado o no es valida');
+        const error = new Error('Tu sesion ha expirado o no es valida');
+        
+        error.codigoHttp = 401;
+        throw error;
     }
     if (respuesta.status === 403) {
         throw new Error('No tienes permisos para editar productos');
@@ -143,7 +149,10 @@ export async function eliminarProducto(id, token) {
         throw new Error('No se pudo conectar con el servidor');
     }
     if (respuesta.status === 401) {
-        throw new Error('Tu sesion ha expirado o no es valida');
+        const error = new Error('Tu sesion ha expirado o no es valida');
+        
+        error.codigoHttp = 401;
+        throw error;
     }
     if (respuesta.status === 403) {
         throw new Error('No tienes permisos para eliminar productos');

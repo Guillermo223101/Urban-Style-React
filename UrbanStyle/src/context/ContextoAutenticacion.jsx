@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 
 const ContextoAutenticacion = createContext(null);
 const CLAVE_SESION = 'sesionUrbanStyle';
@@ -65,6 +65,58 @@ export function ProveedorAutenticacion({ children }) {
         sessionStorage.removeItem(CLAVE_SESION);
         setSesion(null);
     }
+
+    useEffect(() => {
+
+        if (!sesion?.token) {
+            return;
+        }
+        let fechaExpiracion = 0;
+
+        try {
+            const contenido = sesion.token.split('.')[1];
+            const datosToken = JSON.parse(
+                atob(
+                    contenido
+                        .replace(/-/g, '+')
+                        .replace(/_/g, '/')
+                )
+            );
+
+            fechaExpiracion = Number(datosToken.exp) * 1000;
+        } catch {
+            fechaExpiracion = 0;
+        }
+
+        const tiempoRestante = fechaExpiracion - Date.now();
+
+        if (!Number.isFinite(tiempoRestante) || tiempoRestante <= 0) {
+            cerrarSesion();
+            return;
+        }
+
+        const temporizador = setTimeout(() => {
+            cerrarSesion();
+        }, tiempoRestante);
+
+        const revisarVencimiento = () => {
+            if (Date.now() >= fechaExpiracion) {
+                cerrarSesion();
+            }
+        };
+
+        window.addEventListener('focus', revisarVencimiento);
+        document.addEventListener('visibilitychange', revisarVencimiento);
+
+        return () => {
+            clearTimeout(temporizador);
+
+            window.removeEventListener('focus', revisarVencimiento);
+            document.removeEventListener('visibilitychange', revisarVencimiento);
+        };
+
+    }, [sesion?.token]);
+
 
     return (
         <ContextoAutenticacion.Provider
