@@ -38,6 +38,11 @@ function Carrito({carrito, cambiarCantidad, eliminarProducto}) {
                         {/* INFORMACIÓN */}
                         <div className="flex-grow-1">
                             <h6 className="mb-1 fw-bold">{producto.nombre}</h6>
+                            {producto.talla && (
+                                <span className="text-muted small d-block">
+                                    Talla: {producto.talla}
+                                </span>
+                            )}
                             <span className="text-muted small">{formatoPrecio(producto.precio)}</span>
                             {/* CANTIDADES */}
                             <div className="d-flex align-items-center mt-2">

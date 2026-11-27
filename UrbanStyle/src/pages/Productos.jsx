@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 
 import Catalogo from '../components/Catalogo/Catalogo.jsx'
-import { adaptarProducto } from '../data/productos.js';
+import { obtenerProductos } from '../services/servicioProductos.js';
 
 
 export default function Productos({ onAgregar }){
@@ -17,22 +17,11 @@ export default function Productos({ onAgregar }){
 
         async function cargarProductos() {
             try {
-                const respuesta = await fetch(
-                    'http://localhost:8080/api/productos',
-                    { signal: controlador.signal }
+                const productosObtenidos = await obtenerProductos(
+                    controlador.signal
                 );
 
-                if (!respuesta.ok) {
-                    throw new Error('Error al consultar productos');
-                }
-
-                const datos = await respuesta.json();
-
-                if (!Array.isArray(datos)) {
-                    throw new Error('Respuesta de catalogo invalida');
-                }
-
-                setProductos(datos.map(adaptarProducto));
+                setProductos(productosObtenidos);
 
             } catch (errorPeticion) {
                 if (errorPeticion.name !== 'AbortError') {

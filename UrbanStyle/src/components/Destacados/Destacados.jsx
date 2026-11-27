@@ -1,12 +1,43 @@
-import { useRef } from 'react';
+import { useRef, useEffect, useState } from 'react';
 
 import './Destacados.css'
-import productos from "../../data/productos.js";
+import { obtenerProductos } from '../../services/servicioProductos.js';
 import ProductoCard from '../ProductoCard/ProductoCard.jsx';
 
 
 export default function Destacados({onAgregar}){
     const carruselRef = useRef(null);
+    const [productos, setProductos] = useState([]);
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        const controlador = new AbortController();
+
+        async function cargarDestacados() {
+            try {
+                const productosObtenidos = await obtenerProductos(
+                    controlador.signal
+                );
+
+                setProductos(productosObtenidos);
+
+            } catch (errorPeticion) {
+                if (errorPeticion.name !== 'AbortError') {
+                    setError('No se pudieron cargar los productos destacados');
+                }
+            } finally {
+                if (!controlador.signal.aborted) {
+                    setCargando(false);
+                }
+            }
+        }
+
+        cargarDestacados();
+
+        return () => controlador.abort();
+
+    }, []);
 
     const destacados = productos
         .filter(producto => producto.destacado === true)
@@ -61,6 +92,18 @@ export default function Destacados({onAgregar}){
                     </div>
                 </div>
 
+                {cargando && (
+                    <p className="text-muted">
+                        Cargando productos destacados...
+                    </p>
+                )}
+
+                {error && (
+                    <div className="alert alert-danger" role="alert">
+                        {error}
+                    </div>
+                )}
+
                 <div
                     className="destacados-carrusel"
                     ref={carruselRef}
@@ -74,7 +117,7 @@ export default function Destacados({onAgregar}){
                     ))}
                 </div>
 
-                {destacados.length === 0 && (
+                {!cargando && !error && destacados.length === 0 && (
                     <p className="text-muted">
                         Todavía no hay productos destacados.
                     </p>

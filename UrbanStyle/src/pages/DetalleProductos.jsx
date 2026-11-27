@@ -1,17 +1,63 @@
 import { useParams } from "react-router-dom"
 import { useState, useEffect } from "react";
-import productos from "../data/productos";
+import { obtenerProductoPorId } from '../services/servicioProductos.js';
 
 export default function DetalleProductos({onAgregar}){
     const {id} = useParams();
-
-    const producto = productos.find(p => String(p.id) === id);
-
+    const [producto, setProducto] = useState(null);
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState('');
     const [tallaSeleccionada, setTallaSeleccionada] = useState('');
 
     useEffect(() => {
-        setTallaSeleccionada('');
+        const controlador = new AbortController();
+
+        async function cargarDetalle() {
+            setCargando(true);
+            setError('');
+            setProducto(null);
+            setTallaSeleccionada('');
+
+            try {
+                const productoObtenido = await obtenerProductoPorId(
+                    id,
+                    controlador.signal
+                );
+
+                if (!controlador.signal.aborted) {
+                    setProducto(productoObtenido);
+                }
+
+            } catch (errorPeticion) {
+                if (!controlador.signal.aborted) {
+                    setError('No se pudo cargar el producto');
+                }
+            } finally {
+                if (!controlador.signal.aborted) {setCargando(false)};
+            }
+        }
+        cargarDetalle();
+        return () => controlador.abort();
+
     }, [id]);
+
+    if (cargando) {
+        return (
+            <section className="container py-5">
+                <p>Cargando detalles del producto...</p>
+            </section>
+        );
+    }
+
+    if (error) {
+        return (
+            <section className="container py-5">
+                <div className="alert alert-danger" role="alert">
+                    {error}
+                </div>
+            </section>
+        );
+    }
 
     if(!producto){
         return(

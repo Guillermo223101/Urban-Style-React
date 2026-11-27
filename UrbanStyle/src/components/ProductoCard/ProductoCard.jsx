@@ -33,14 +33,26 @@ export default function ProductoCard({ producto, onAgregar }) {
                     <span className="product-price">
                         {formatoPrecio(producto.precio)}
                     </span>
-                    <button 
-                        type="button"
-                        onClick={() => onAgregar(producto)}
-                        title = "Agregar al carrito"
-                        aria-label={`Agregar ${producto.nombre} al carrito`}
-                        className="btn btn-lg btn-add-cart">
-                        <i className="bi bi-plus-circle"></i>
-                    </button>
+                    {producto.tallas?.length > 0 ? (
+                        <Link
+                            to={`/productos/${producto.id}`}
+                            title="Seleccionar talla"
+                            aria-label={`Seleccionar talla para ${producto.nombre}`}
+                            className="btn btn-lg btn-add-cart d-inline-flex align-items-center justify-content-center"
+                        >
+                            <i className="bi bi-plus-circle"></i>
+                        </Link>
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={() => onAgregar(producto)}
+                            title="Agregar al carrito"
+                            aria-label={`Agregar ${producto.nombre} al carrito`}
+                            className="btn btn-lg btn-add-cart"
+                        >
+                            <i className="bi bi-plus-circle"></i>
+                        </button>
+                    )}
                 </div>
             </div>
         </div>
