@@ -1,10 +1,8 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 
-import{
-    validarCorreoElectronico,
-    validarLargoPass
-} from '../utils/validaciones';
+import { validarCorreoElectronico } from '../utils/validaciones';
+import { iniciarSesion } from '../services/servicioAutenticacion';
 
 import './Login.css'
 
@@ -16,9 +14,10 @@ export default function Login() {
         password: ''
     });
 
-    const [estados, setEstados] = useState({});
-        
+    const [estados, setEstados] = useState({});        
     const [mensaje, setMensaje] = useState('');
+    const [cargando, setCargando] = useState(false);
+    const [sesionIniciada, setSesionIniciada] = useState(false);
     
     const manejarCabio = (event) => {
         const {name, value} = event.target;
@@ -36,37 +35,54 @@ export default function Login() {
         setMensaje('');
     };
     
-    const manejarSubmit = (event) => {
+    const manejarSubmit = async (event) => {
         event.preventDefault();
+
+        sessionStorage.removeItem('sesionUrbanStyle')
 
         const resultado = {
             correo: validarCorreoElectronico(datos.correo),
-            password: validarLargoPass(datos.password)
+            password: datos.password.trim().length > 0
         };
 
         setEstados(resultado);
+        setMensaje('');
+        setSesionIniciada(false);
 
         const esValido = Object.values(resultado).every(Boolean);
 
         if(!esValido) {
-            setMensaje('');
             return;
         }
 
-        if(esValido) {
-            const esAdmin =
-                datos.correo.trim().toLowerCase() === 'admin@adminstyle.cl' &&
-                datos.password === 'Admin123';
-            
-            if (esAdmin) {
-                navegar('/admin');
-                return
-            }
+       setCargando(true);
+
+       try {
+            // Enviar credenciales a Spring Boot
+            const respuesta = await iniciarSesion(
+                datos.correo,
+                datos.password
+            );
+
+            // Guardar la sesion temporalmente
+            sessionStorage.setItem(
+                'sesionUrbanStyle',
+                JSON.stringify({
+                    token: respuesta.token,
+                    rol: respuesta.rol
+                })
+            );
+
+            setSesionIniciada(true);
+            setMensaje(
+                `Inicio de sesion correcto. Rol: ${respuesta.rol}`
+            );
+
+        } catch (error) {
+            setMensaje(error.message);
+        } finally {
+            setCargando(false);
         }
-
-        setMensaje('Formulaio validado con exito!.')
-
-        
     }
 
     return(
@@ -137,18 +153,21 @@ export default function Login() {
                                         required
                                     />
                                     <div className="invalid-feedback">
-                                        La contraseña debe tener entre 5 a 12 caracteres.
+                                        Ingresa tu contraseña.
                                     </div>
                                 </div>
                                 <button
                                     type="submit"
+                                    disabled = {cargando}
                                     className="btn btn-dark w-100 py-3 rounded-pill fw-bold"
                                 >
-                                    INICIAR SESION
+                                    {cargando ? 'INICIANDO SESION...' : 'INICIAR SESION'}
                                 </button>
                                 {mensaje && (
                                     <div
-                                        className="alert alert-info mt-3"
+                                        className={`alert ${
+                                            sesionIniciada ? 'alert-success' : 'alert-danger'
+                                        } mt-3`}
                                         role="status"
                                     >
                                         {mensaje}
