@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, useLocation } from 'react-router-dom'
 
 import Header from './components/Header/Header.jsx'
 import Carrito from './components/Carrito/Carrito.jsx'
@@ -30,6 +30,7 @@ function cargarCarrito(){
 
 function App() {
   const [carrito, setCarrito] = useState(cargarCarrito);
+  const ubicacion = useLocation();
 
   useEffect(() => { localStorage.setItem('carritoUrbanStyle', JSON.stringify(carrito)); }, [carrito]);
 
@@ -72,6 +73,18 @@ function App() {
           onConfirmarPedido={confirmarPedido}
         />
         <main>
+          {ubicacion.state?.inicioSesionExitoso && (
+            <div className="container mt-3">
+                <div
+                    className="alert alert-success"
+                    role="status"
+                >
+                    Inicio de sesión correcto.
+                    Bienvenido a UrbanStyle.
+                    Rol: <strong>{ubicacion.state.rol}</strong>
+                </div>
+            </div>
+          )}
           <Routes>
               <Route path='/' element={<Inicio onAgregar={agregarProducto} />} />
               <Route path='/productos' element={<Productos onAgregar={agregarProducto} />} />

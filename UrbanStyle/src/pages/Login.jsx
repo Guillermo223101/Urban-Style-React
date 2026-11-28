@@ -20,7 +20,6 @@ export default function Login() {
     const [estados, setEstados] = useState({});        
     const [mensaje, setMensaje] = useState('');
     const [cargando, setCargando] = useState(false);
-    const [sesionIniciada, setSesionIniciada] = useState(false);
     
     const manejarCabio = (event) => {
         const {name, value} = event.target;
@@ -50,7 +49,6 @@ export default function Login() {
 
         setEstados(resultado);
         setMensaje('');
-        setSesionIniciada(false);
 
         const esValido = Object.values(resultado).every(Boolean);
 
@@ -68,12 +66,24 @@ export default function Login() {
             );
 
             guardarSesion(respuesta);
-            setSesionIniciada(true);
-            
-            setMensaje(
-                `Inicio de sesion correcto. Rol: ${respuesta.rol}`
-            );
 
+            // Definir la pantalla inicial de cada rol
+            const rutasPorRol = {
+                ADMIN: '/admin',
+                VENDEDOR: '/vendedor',
+                CLIENTE: '/'
+            };
+
+            const destino = rutasPorRol[respuesta.rol] ?? '/';
+
+            // Redirigir conservando el mensaje de exito
+            navegar(destino, {
+                replace: true,
+                state: {
+                    inicioSesionExitoso: true,
+                    rol: respuesta.rol
+                }
+            });
         } catch (error) {
             setMensaje(error.message);
         } finally {
@@ -169,10 +179,8 @@ export default function Login() {
                                 </button>
                                 {mensaje && (
                                     <div
-                                        className={`alert ${
-                                            sesionIniciada ? 'alert-success' : 'alert-danger'
-                                        } mt-3`}
-                                        role="status"
+                                        className="alert alert-danger mt-3"
+                                        role="alert"
                                     >
                                         {mensaje}
                                     </div>

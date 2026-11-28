@@ -25,7 +25,9 @@ module.exports = function (config) {
                             ["@babel/preset-react", { runtime: "automatic" }]
                         ],
                         plugins: [["istanbul", {
-                            include: ["src/components/**/*.jsx", "src/utils/**/*.js"],
+                            include: ["src/components/**/*.jsx", 
+                                            "src/utils/**/*.js", 
+                                            "src/services/servicioPedidos.js"],
                             exclude: ["**/*.spec.jsx"]
                         }]]
                     }
