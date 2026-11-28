@@ -97,3 +97,25 @@ UrbanStyle/                  # Carpeta interior con package.json
 El desarrollo de la Evaluación 3 también se conserva en la rama histórica `evaluacion-3` del frontend.
 
 **Nota:** aplicación académica ejecutada en un entorno local. La autenticación y los roles se verifican en el backend; ocultar enlaces en React no reemplaza la autorización de Spring Security.
+
+# UrbanStyle — Aplicación React
+
+Este directorio contiene la aplicación React de UrbanStyle y su archivo `package.json`.
+
+La documentación general del proyecto, incluidos los pasos de instalación, las rutas y las pruebas, se encuentra en el [README principal del repositorio](../README.md).
+
+Para trabajar localmente:
+
+```bash
+npm install
+npm run dev
+```
+
+Para comprobar la versión actual:
+
+```bash
+npm test
+npm run build
+```
+
+El frontend se comunica con el backend [UrbanStyleBackend](https://github.com/Guillermo223101/UrbanStyleBackend) mediante solicitudes REST.
